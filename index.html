@@ -1035,6 +1035,18 @@
             margin-top: -60px; 
             pointer-events: auto;
         }
+
+        /* --- 7 MARCAS: la fila de marcas se adapta para que entren las 7 --- */
+        @media (min-width: 1025px) {
+            .brands-grid, .brands-header-wrapper, .brand-products { max-width: 1250px; }
+            .brands-grid { grid-template-columns: repeat(7, 1fr); }
+        }
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .brands-grid .brand-card:last-child { grid-column: 2; }
+        }
+        @media (max-width: 768px) {
+            .brands-grid .brand-card:last-child { grid-column: 1 / -1; justify-self: center; width: calc(50% - 6px); }
+        }
     </style>
 </head>
 <body>
@@ -1253,6 +1265,13 @@
                 </div>
                 <button class="brand-ver-productos-btn">Ver Productos</button>
             </div>
+            <!-- Marca 7: Hábitat (el logo: cambiá LOGO-HABITAT.png por el nombre real de tu archivo; mientras no esté, se ve el nombre en texto) -->
+            <div class="brand-card" onclick="filterByBrand('Hábitat', this)">
+                <div class="brand-card-img-box">
+                    <img src="https://github.com/nexowebsites/ExcelenciaAnimal/blob/main/LOGO-HABITAT.png?raw=true" alt="Hábitat" onerror="brandLogoFallback(this, 'Hábitat')">
+                </div>
+                <button class="brand-ver-productos-btn">Ver Productos</button>
+            </div>
         </div>
 
         <!-- Aquí se abren los productos de la marca elegida -->
@@ -1402,10 +1421,11 @@ Nuestro objetivo es brindar excelentes productos, atención personalizada y una 
         const PANOS_BRAND = "Agropecuaria Centenario";
 
         // Si el logo de la marca no carga, se muestra el nombre en texto
-        function brandLogoFallback(img) {
+        // (sin nombre usa la marca de los paños; para otra marca se le pasa el nombre, ej: 'Hábitat')
+        function brandLogoFallback(img, name) {
             const span = document.createElement('span');
             span.className = 'brand-text';
-            span.textContent = PANOS_BRAND;
+            span.textContent = name || PANOS_BRAND;
             img.replaceWith(span);
         }
 
@@ -1534,6 +1554,11 @@ Nuestro objetivo es brindar excelentes productos, atención personalizada y una 
             // La marca se cambia una sola vez, arriba (PANOS_BRAND).
             { id: 35, name: "Paño Educativo - 10/U", brand: "Agropecuaria Centenario", category: "Paños Educativos", group: "Perro", desc: "Paño absorbente para educar a tu cachorro.", image: "https://github.com/nexowebsites/ExcelenciaAnimal/blob/main/PHOTO-2026-10-29-10-39-13.jpg?raw=true" },
             { id: 36, name: "Paño Educativo - 30/U", brand: "Agropecuaria Centenario", category: "Paños Educativos", group: "Perro", desc: "Paño absorbente para educar a tu cachorro.", image: "https://github.com/nexowebsites/ExcelenciaAnimal/blob/main/PHOTO-2026-10-29-10-40-27.jpg?raw=true" },
+
+            // --- MARCA HÁBITAT ---
+            // Cambiá HABITAT-DIATOMEA.jpg y HABITAT-BENTONITA.jpg por los nombres reales de tus imágenes (subidas a GitHub).
+            { id: 37, name: "Piedras Premium - 9,2 LT Diatomea", brand: "Hábitat", category: "Piedras Premium", group: "Gato", desc: "Piedras seleccionadas de máxima absorción para gatos exigentes.", image: "HABITAT-DIATOMEA.jpg" },
+            { id: 38, name: "Piedras Premium - 5 kg Bentonita", brand: "Hábitat", category: "Piedras Premium", group: "Gato", desc: "Bentonita aglomerante que forma bloques sólidos y compactos, fáciles de retirar, para mantener la bandeja limpia y sin olores.", image: "HABITAT-BENTONITA.jpg" },
         ];
 
         function displayProducts(items, showRandom = false) {
@@ -1918,11 +1943,14 @@ Nuestro objetivo es brindar excelentes productos, atención personalizada y una 
         }
 
         function searchProducts() {
+            // la búsqueda ignora tildes y mayúsculas (así "habitat" encuentra "Hábitat" y "bidon" encuentra "Bidón")
+            const norm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
             const query = document.getElementById('search-input').value.toLowerCase();
+            const q = norm(query);
             const filtered = products.filter(p => 
-                p.name.toLowerCase().includes(query) || 
-                p.brand.toLowerCase().includes(query) || 
-                p.category.toLowerCase().includes(query)
+                norm(p.name).includes(q) || 
+                norm(p.brand).includes(q) || 
+                norm(p.category).includes(q)
             );
             showCatalog();
             displayProducts(filtered, false);
